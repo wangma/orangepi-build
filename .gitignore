@@ -28,6 +28,8 @@ mkimage.sh
 
 !external/patch/u-boot
 !external/patch/kernel
+!external/patch/kernel/sun8i-legacy/*.patch
+!external/patch/u-boot/u-boot-sun8i-legacy/*.patch
 !external/config/kernel
 !external/packages/bsp/common/etc/kernel
 !external/packages/bsp/rk3588/etc/kernel
