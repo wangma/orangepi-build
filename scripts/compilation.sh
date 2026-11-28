@@ -420,9 +420,11 @@ compile_kernel()
 	# if it matches we use the system compiler
 	if $(dpkg-architecture -e "${ARCH}"); then
 		display_alert "Native compilation"
-	elif [[ $(dpkg --print-architecture) == amd64 ]]; then
+	elif [[ $(dpkg --print-architecture) == amd64 || $(dpkg --print-architecture) == arm64 ]]; then
 		local toolchain
 		toolchain=$(find_toolchain "$KERNEL_COMPILER" "$KERNEL_USE_GCC")
+		# arm64 host cross-compiling armhf: fall back to system toolchain in /usr/bin
+		[[ -z $toolchain && $(dpkg --print-architecture) == arm64 ]] && toolchain="/usr/bin"
 		[[ -z $toolchain ]] && exit_with_error "Could not find required toolchain" "${KERNEL_COMPILER}gcc $KERNEL_USE_GCC"
 	else
 		exit_with_error "Architecture [$ARCH] is not supported"
