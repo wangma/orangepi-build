@@ -70,3 +70,20 @@ git push origin custom/armhf-legacy-fixes
 ```
 
 建议先在本地验证构建再推送。
+
+## 发布说明（方案 A：只发布源码，不分发镜像）
+
+本仓库**不包含**编译好的镜像文件（单文件 2-5GB，超过 GitHub Release 单资产 2GB 限制）。镜像需按上述命令自行编译。
+
+`custom/docs/` 收录了完整的可复现资料：
+
+| 文档 | 内容 |
+|------|------|
+| `BASELINE-OrangePiOne.md` | Orange Pi One 编译基线（工具链、内核版本、参数说明、踩坑记录） |
+| `IMAGES-INDEX.md` | 5 个镜像的总索引、状态、SHA256 汇总 |
+| `OrangePiOne-current.md` | Orange Pi One 5.4 jammy XFCE 镜像说明 |
+| `OrangePiOne-legacy.md` | Orange Pi One 3.4.113 bionic XFCE 镜像说明（解决启动问题） |
+| `OrangePi5.md` / `OrangePi5Plus.md` / `OrangePiZero3.md` | 其余板卡镜像说明 |
+| `*.img.sha` | 5 个镜像的 SHA256 校验文件（用于验证自行编译结果） |
+
+烧录前请用 `sha256sum -c <文件>.sha` 核对自行编译产物是否与基线一致。
