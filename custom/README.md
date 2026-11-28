@@ -87,3 +87,38 @@ git push origin custom/armhf-legacy-fixes
 | `*.img.sha` | 5 个镜像的 SHA256 校验文件（用于验证自行编译结果） |
 
 烧录前请用 `sha256sum -c <文件>.sha` 核对自行编译产物是否与基线一致。
+
+## 源码来源与离线备选
+
+本仓库**只包含构建脚本、补丁与文档**，不包含内核/U-Boot 源码本身。构建时脚本会从官方仓库拉取源码：
+
+| 组件 | 来源 | 分支 |
+|------|------|------|
+| 内核 3.4（legacy） | `github.com/orangepi-xunlong/linux-orangepi.git` | `orange-pi-3.4-sun8i` |
+| U-Boot 2018.05（legacy） | `github.com/orangepi-xunlong/u-boot-orangepi.git` | `v2018.05-sun8i-linux3.4` |
+| 内核 5.4（current） | 同上 | `orange-pi-5.4` |
+| U-Boot 2020.04（current） | 同上 | `v2020.04` |
+
+这意味着构建需要能访问 GitHub。如果网络访问 GitHub 困难（例如遇到 HTTP2/framing 错误），可使用 Release 页面提供的**离线源码包**作为备选：
+
+- `linux-3.4.113-sun8i.tar.gz`（124 MB）—— 内核 3.4.113，commit `0a823f9d`
+- `u-boot-2018.05-sun8i-linux3.4.tar.gz`（16 MB）—— U-Boot 2018.05，commit `7621a25`
+
+这两个包是从上述 commit 直接导出的**原始未打补丁源码**，与构建脚本的自动补丁机制配套。
+
+### 使用离线源码包
+
+```bash
+# 在仓库根目录
+mkdir -p kernel/orange-pi-3.4-sun8i u-boot/v2018.05-sun8i-linux3.4
+
+# 解压到构建脚本期望的目录
+tar xzf linux-3.4.113-sun8i.tar.gz -C kernel/orange-pi-3.4-sun8i
+tar xzf u-boot-2018.05-sun8i-linux3.4.tar.gz -C u-boot/v2018.05-sun8i-linux3.4
+
+# 然后正常执行构建命令，脚本会检测源码已存在并自动应用 GCC11 补丁
+```
+
+注意：源码包是原始版本，**不要手动打补丁**。GCC11 兼容补丁已放在 `external/patch/kernel/sun8i-legacy/` 和 `external/patch/u-boot/u-boot-sun8i-legacy/`，构建时会自动应用。手动重复打补丁会导致冲突。
+
+current 分支（5.4 内核）的源码拉取量较小且网络稳定性通常更好，如遇到问题可按同样方式从对应 commit 导出源码包。
