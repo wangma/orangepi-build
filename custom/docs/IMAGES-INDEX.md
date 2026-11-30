@@ -24,7 +24,42 @@
 | Orange Pi One 桌面镜像（5.4） | ✅ 成功（Ubuntu jammy + XFCE，3.3 GB；见 `BASELINE-OrangePiOne.md`） |
 | Orange Pi One 桌面镜像（legacy 3.4） | ✅ 成功（Ubuntu bionic + XFCE，2.3 GB；见 `OrangePiOne/Legacy3.4/`） |
 | Orange Pi One 终端版（legacy 3.4） | ✅ 成功（Ubuntu bionic server，908 MB；见 `OrangePiOne/README.md`） |
-| 是否烧录 TF 卡 | ❌ 否（全程未执行任何烧录） |
+| TF 卡烧录测试 | ✅ 已执行（2026-12-01），结果见第 11 节 |
+
+---
+
+## 11. Orange Pi One 烧录测试记录（2026-12-01）
+
+### 背景
+用户反馈：之前编译的两个镜像烧录后均无法进入系统：
+- `Orangepione_3.0.8_ubuntu_jammy_desktop_xfce_linux5.4.65.img`（5.4 内核 + jammy 桌面）—— 完全无法进入系统
+- `Orangepione_3.0.8_ubuntu_bionic_desktop_xfce_linux3.4.113.img`（3.4 内核 + bionic 桌面）—— 可以进入系统，但仍有错误
+
+参考基准：用户测试板子烧录官方 `Orangepione_2.1.0_ubuntu_xenial_desktop_linux3.4.113.7z` **可以正常启动**。
+
+### 本轮测试
+
+| 镜像 | 编译命令差异 | 烧录结果 |
+|------|-------------|---------|
+| `Orangepione_3.0.8_ubuntu_bionic_server_linux3.4.113.img` | `BUILD_DESKTOP=no`（终端版） | 可以加载内核，但仍然出错，修改意义不大 |
+
+结论：3.0.8 代码基线（无论桌面/终端、jammy/bionic）均无法完全解决启动问题，切换到 **B 方案：2.1.0 xenial**。
+
+### 2.1.0 xenial 分支定位结果
+
+官方仓库只有 `main` 和 `next` 分支，无 tag。通过 git 历史定位到：
+
+| 提交 | 时间 | 说明 |
+|------|------|------|
+| `8d94f1b` | 2020-12-04 | REVISION 切到 2.1.0 |
+| `04ecc49` | 2020-12-21 | 引入 H2/H3 legacy 3.4 支持，此时 REVISION=2.1.0 |
+| `9178561` | 2021-03-30 | REVISION 切到 2.1.2 |
+
+选定 `04ecc49` 作为 2.1.0 xenial 的代码基线：
+- `orangepione.conf`：支持 `KERNEL_TARGET="legacy,current"`
+- 完整的 xenial 桌面配置（PACKAGE_LIST_DESKTOP）
+- 20 个 xenial desktop deb 包
+- 工具链默认 `arm-none-linux-gnueabihf-`，需用 `UBOOT_COMPILER=arm-linux-gnueabihf-`、`KERNEL_COMPILER=arm-linux-gnueabihf-` 覆盖
 
 ### 两个板子的关系（重要）
 
