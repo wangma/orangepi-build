@@ -1,7 +1,26 @@
 # Orange Pi One — 编译结果说明
 
 > 归档日期：2026-11-27
+> 最后更新：2026-12-01（新增 bionic 终端版）
 > 编译前基线见上一级 `../BASELINE-OrangePiOne.md`（含全部踩坑与补丁）
+
+## 状态：✅ Ubuntu 18.04 bionic 终端版镜像编译成功（2026-12-01 新增）
+
+### bionic 终端版（server，无桌面）
+
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `Orangepione_3.0.8_ubuntu_bionic_server_linux3.4.113.img` | 908 MB | **终端版系统镜像（无桌面，3.4 内核）** |
+| `Orangepione_3.0.8_ubuntu_bionic_server_linux3.4.113.img.sha` | 122 B | SHA256 校验文件 |
+
+- 系统：Ubuntu 18.04.6 bionic server（无 XFCE）
+- 内核：Linux 3.4.113-sun8i（legacy 分支）
+- SHA256：`427a4689f9ff975cf9dea2fdf5281d3d3cc66497598360b656d35b9b08b721d0`
+- 编译命令：`BOARD=orangepione BRANCH=legacy RELEASE=bionic BUILD_DESKTOP=no`
+- 编译耗时：15 分钟
+- 状态：已挂载验证（系统版本、内核、无桌面均确认正确），**待烧录测试**
+
+---
 
 ## 状态：✅ Ubuntu 22.04 jammy + XFCE 桌面镜像编译成功（未烧录）
 

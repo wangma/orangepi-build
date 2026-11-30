@@ -23,6 +23,7 @@
 | Orange Pi Zero 3 桌面镜像 | ✅ 成功（Ubuntu jammy + XFCE，5.0 GB；见第 10 节） |
 | Orange Pi One 桌面镜像（5.4） | ✅ 成功（Ubuntu jammy + XFCE，3.3 GB；见 `BASELINE-OrangePiOne.md`） |
 | Orange Pi One 桌面镜像（legacy 3.4） | ✅ 成功（Ubuntu bionic + XFCE，2.3 GB；见 `OrangePiOne/Legacy3.4/`） |
+| Orange Pi One 终端版（legacy 3.4） | ✅ 成功（Ubuntu bionic server，908 MB；见 `OrangePiOne/README.md`） |
 | 是否烧录 TF 卡 | ❌ 否（全程未执行任何烧录） |
 
 ### 两个板子的关系（重要）
