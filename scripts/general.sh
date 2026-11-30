@@ -651,10 +651,10 @@ prepare_host()
 		local offline=false
 	fi
 
-	if [[ $(dpkg --print-architecture) != amd64 ]]; then
+	if [[ $(dpkg --print-architecture) != amd64 && $(dpkg --print-architecture) != arm64 ]]; then
 		display_alert "Please read documentation to set up proper compilation environment"
 		display_alert "http://www.orangepi.org"
-		exit_with_error "Running this tool on non x86-x64 build host in not supported"
+		exit_with_error "Running this tool on non x86-x64/arm64 build host in not supported"
 	fi
 
 	# wait until package manager finishes possible system maintanace

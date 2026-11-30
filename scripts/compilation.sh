@@ -630,9 +630,11 @@ find_toolchain()
 	for dir in "${SRC}"/toolchains/*/; do
 		# check if is a toolchain for current $ARCH
 		[[ ! -f ${dir}bin/${compiler}gcc ]] && continue
-		# get toolchain major.minor version
+		# get toolchain major.minor version (accept both "10" and "10.4" formats)
 		local gcc_ver
-		gcc_ver=$("${dir}bin/${compiler}gcc" -dumpversion | grep -oE "^[[:digit:]]+\.[[:digit:]]")
+		gcc_ver=$("${dir}bin/${compiler}gcc" -dumpversion 2>/dev/null | grep -oE "^[[:digit:]]+(\.[[:digit:]]+)?")
+		# skip x86_64 toolchains that cannot execute on arm64 host
+		[[ -z $gcc_ver ]] && continue
 		# check if toolchain version satisfies requirement
 		awk "BEGIN{exit ! ($gcc_ver $expression)}" >/dev/null || continue
 		# check if found version is the closest to target
@@ -646,6 +648,8 @@ find_toolchain()
 			toolchain=${dir}bin
 		fi
 	done
+	# arm64 host cross-compiling armhf: fall back to system toolchain in /usr/bin
+	[[ -z $toolchain && $(dpkg --print-architecture) == arm64 ]] && toolchain="/usr/bin"
 	echo "$toolchain"
 	# logging a stack of used compilers.
 	if [[ -f "${DEST}"/debug/compiler.log ]]; then
