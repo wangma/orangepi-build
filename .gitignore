@@ -23,6 +23,12 @@ output
 u-boot
 toolchains
 userpatches
+!userpatches/
+!userpatches/kernel/
+!userpatches/kernel/sunxi-current/
+!userpatches/kernel/sunxi-current/*.patch
+!windows/patches/
+!windows/patches/*.patch
 
 mkimage.sh
 
