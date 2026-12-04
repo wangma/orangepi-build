@@ -43,6 +43,7 @@ wsl --install -d Ubuntu-22.04
 
 ## 已知差异与注意事项
 
+- 上游 `scripts/general.sh` 默认拒绝 WSL；本分支已打补丁 `windows/patches/allow-wsl2.patch`，并由构建脚本显式传入 `ALLOW_WSL2=yes`（同时设 `NO_HOST_RELEASE_CHECK=yes` 以兼容其他 Ubuntu WSL 版本）。
 - WSL2 下 `systemd-detect-virt` 可能返回 `wsl`，构建脚本会跳过 git 自动更新，属正常。
 - 若 rootfs 阶段出现 `exec format error`，在 WSL 内安装并启用 `binfmt-support qemu-user-static`。
 - 构建脚本生成的 `.img.sha` 在写入 U-Boot 前计算；本分支在收集产物时用实际 `sha256sum` 重新生成。

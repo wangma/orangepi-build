@@ -1487,8 +1487,10 @@ prepare_host()
 	if grep -qE "(Microsoft|WSL)" /proc/version; then
 		if [ -f /.dockerenv ]; then
 			display_alert "Building images using Docker on WSL2 may fail" "" "wrn"
+		elif [[ ${ALLOW_WSL2:-no} == yes ]]; then
+			display_alert "Building images on WSL2 (community support)" "" "wrn"
 		else
-			exit_with_error "Windows subsystem for Linux is not a supported build environment"
+			exit_with_error "Windows subsystem for Linux is not a supported build environment; set ALLOW_WSL2=yes to opt in"
 		fi
 	fi
 
