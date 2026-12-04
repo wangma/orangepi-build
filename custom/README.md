@@ -71,6 +71,20 @@ git push origin custom/armhf-legacy-fixes
 
 建议先在本地验证构建再推送。
 
+## Windows 主机分支（custom/windows-x64-build）
+
+基于本标签新增 `custom/windows-x64-build` 分支，用于在 Windows 10/11 上通过 WSL2 + Ubuntu 22.04 完整编译 Orange Pi One jammy XFCE 镜像。
+
+- 入口：`windows/build-orangepi-one.ps1`（PowerShell）调用 `windows/build-in-wsl.sh`（WSL 内执行）
+- 说明：`windows/README.md`
+- 与 arm64 分支差异：WSL2 主机为 `amd64`，`scripts/compilation.sh` 原生允许 amd64 交叉编译 armhf，无需 arm64 主机补丁；仍需显式指定 `arm-linux-gnueabihf-` 与 `SKIP_EXTERNAL_TOOLCHAINS=yes`。
+
+```powershell
+.\windows\build-orangepi-one.ps1 -RepoPath "F:\MyGithub\orangepi-build"
+```
+
+首次编译需下载源码时追加 `-IgnoreUpdates no`。
+
 ## 发布说明（方案 A：只发布源码，不分发镜像）
 
 本仓库**不包含**编译好的镜像文件（单文件 2-5GB，超过 GitHub Release 单资产 2GB 限制）。镜像需按上述命令自行编译。

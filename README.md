@@ -21,3 +21,4 @@ Soc | Boards |
 
 ## Supported Host Systems
 - Ubuntu 22.04
+- Windows 10/11 via WSL2 Ubuntu 22.04 (branch `custom/windows-x64-build`, see `windows/README.md`)
