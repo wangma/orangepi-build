@@ -238,6 +238,13 @@ if [[ ${BRANCH} =~ legacy|current && $(dpkg --print-architecture) == amd64 ]]; t
 6. **验证范围**：镜像结构、分区、U-Boot 头部、`/boot` 内容、已装包、用户均已实测（第 5 节）；
    **未做真机写卡启动验证**（需额外 TF 卡/串口）。首次上板请优先观察 HDMI 与串口输出。
 7. 日志噪声：`Failed to start nfs-server.service`、一次 `HTTP2 framing layer` git 重试，均可忽略。
+8. **发布时 gh 老版本的草稿 release 坑**（Ubuntu jammy 只有 `gh 2.4.0`）：`gh release create` 建草稿后，
+   它的 URL 会显示成 `releases/tag/untagged-xxxxxxxx`（这是 GitHub 对草稿的正常表现，不是 bug）；
+   但 `GET /releases/tags/<tag>` **查不到草稿**，所以不能靠它拿 release id，要改用
+   `GET /releases?per_page=100` 按 `tag_name` 匹配。`gh 2.4.0` 也没有 `gh release edit`，
+   2.4.0 的 `gh release create` 也不支持 `--verify-tag` —— `publish-release.sh` 已按这些限制写成
+   "建草稿 → `gh release upload --clobber` → `gh api -X PATCH` 转正" 的流程，
+   中途中断只会留下草稿，重跑即可续传。
 
 ## 8. 从零复现步骤
 
@@ -309,6 +316,18 @@ custom/scripts/publish-release.sh
 
 `custom/scripts/publish-release.sh` 会校验 tag 已推送到 `origin`，再创建（或补传）release 资产，
 标题与正文取自 `RELEASE-NOTES.md`，不会把大文件提交进 Git。
+
+### 10.1 发布结果（2026-12-12 实测）
+
+| 项目 | 值 |
+|------|-----|
+| 发布方式 | `gh auth login`（设备码，gh 2.4.0）→ `custom/scripts/publish-release.sh` |
+| 状态 | 已发布（非草稿、非预发布），GitHub 标记为 latest release |
+| 上传耗时 | 约 4 分钟（646 MB `img.xz`，上行带宽决定） |
+| 资产校验 | GitHub 侧计算的 `digest` 与本地一致：`img.xz` = `sha256:f15f272e…399f44`，`debs.tar.gz` = `sha256:cc7d8d58…e353b` |
+
+**把 `img.xz` 解压后核对**：`f1027e18…5b3eb`（见 5.1）。校验 release 资产的官方方式是
+`sha256sum -c <…>.img.xz.sha256`（下载的 `.sha256` 文件与仓库内生成的一致）。
 
 上游 4 Pro 相关参考文件：`external/config/boards/orangepi4pro.conf`、
 `external/config/sources/families/sun60iw2.conf`、

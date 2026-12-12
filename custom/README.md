@@ -69,6 +69,14 @@ custom/scripts/publish-release.sh
 `publish-release.sh` 会确认附注 tag 已推送到 `origin`，创建（或补传）release 资产，
 正文取自同目录的 `RELEASE-NOTES.md`，符合 fork-playbook 的“产物 + 校验 + 说明”要求。
 
+已按此流程发布成功（2026-12-12，`gh 2.4.0` 设备码登录）：release 为正式版并标记 latest，
+GitHub 侧 `digest` 与本地 `sha256sum` 一致。两个注意点：
+
+- **不要加 sudo**：`gh auth login` 的凭据在 `~/.config/gh/hosts.yml`，root 读不到；
+  资产常见权限是 644，普通用户足够读。
+- `gh 2.4.0`（Ubuntu jammy 自带）没有 `gh release edit`、`releases/tags/<tag>` 也查不到草稿，
+  脚本已内置兼容处理（建草稿 → 上传 → `gh api` 转正），中途中断重跑即可续传。
+
 ## 与上游同步
 
 ```bash
