@@ -7,12 +7,14 @@ release 资产，就能复现构建并拿到可运行产物**。
 - 上游：`orangepi-xunlong/orangepi-build`
 - 权威发布线：`next` 分支（所有本地实现与 tag 都基于它）
 - 历史定制分支（保留参考）：`custom/armhf-legacy-fixes`、`custom/windows-x64-build`、`legacy-2.1.0-xenial`
+- 当前开发分支：`custom/orangepi5-jammy-xfce-6.1.99`（Orange Pi 5 jammy XFCE 桌面镜像配置）
 
 ## 已收录实现
 
 | 目标 | 发行版/内核 | 构建入口 | 文档 | Release |
 |------|-------------|----------|------|---------|
 | Orange Pi 4 Pro（Allwinner A733 / `sun60iw2`） | Ubuntu 22.04 jammy + Linux 6.6.98 + 官方 U-Boot 载荷 | `sudo custom/scripts/build-orangepi4pro.sh` | [`custom/docs/OrangePi4Pro-jammy-6.6.98.md`](docs/OrangePi4Pro-jammy-6.6.98.md) | [`orangepi-build-orangepi4pro-jammy-20261212`](https://github.com/wangma/orangepi-build/releases/tag/orangepi-build-orangepi4pro-jammy-20261212) |
+| Orange Pi 5（Rockchip RK3588S / `rockchip-rk3588`） | Ubuntu 22.04 jammy + Linux 6.1.99 + XFCE 桌面 | `sudo custom/scripts/build-orangepi5.sh` | —（配置就绪，待首次编译后补文档） | — |
 
 ### Orange Pi 4 Pro（A733）快速开始
 
@@ -43,6 +45,37 @@ output/images/Orangepi4pro_1.1.0_ubuntu_jammy_server_linux6.6.98/
 - 上游 `uboot_custom_postprocess()` 依赖 x86-64 工具，arm64 主机无法打包 U-Boot，
   因此复用板载官方 U-Boot 1.0.6 载荷（`custom/scripts/make-uboot-deb.sh` 重新打包成期望的 deb）；
 - `CLEAN_LEVEL` **不能**包含 `debs`，否则会清掉上述 U-Boot deb。
+
+### Orange Pi 5（RK3588S）快速开始（配置就绪，尚未编译）
+
+分支：`custom/orangepi5-jammy-xfce-6.1.99`（基于 `next`）
+
+```bash
+git checkout custom/orangepi5-jammy-xfce-6.1.99
+sudo custom/scripts/build-orangepi5.sh      # 安装配置 + sudo ./build.sh orangepi5
+```
+
+配置：`custom/configs/config-orangepi5.conf` —— `BOARD=orangepi5`、`BRANCH=current`
+（`orange-pi-6.1-rk35xx`，当前内核 6.1.99）、`RELEASE=jammy`、`BUILD_DESKTOP=yes`、
+`DESKTOP_ENVIRONMENT=xfce`、`DESKTOP_ENVIRONMENT_CONFIG_NAME=config_base`，
+appgroups 与上游 `targets-desktop-beta.conf` 的桌面目标一致（全部 11 个）。
+
+产物：
+
+```
+output/images/Orangepi5_1.2.4_ubuntu_jammy_desktop_xfce_linux6.1.99/
+    Orangepi5_1.2.4_ubuntu_jammy_desktop_xfce_linux6.1.99.img
+    Orangepi5_1.2.4_ubuntu_jammy_desktop_xfce_linux6.1.99.img.sha
+```
+
+镜像名来源：`Orangepi5`=BOARD、`1.2.4`=板级 `REVISION`、`ubuntu_jammy`=发行版与版本、
+`desktop_xfce`=桌面镜像 + 桌面环境、`linux6.1.99`=`orange-pi-6.1-rk35xx` 分支内核版本。
+
+要点：
+- rk3588 的 U-Boot 打包在 arm64 主机上可用（`rockchip64_common.inc` 用 qemu-x86_64 跑 x86-64 工具），
+  无需 Orange Pi 4 Pro 那样预置 U-Boot deb；
+- 桌面环境的三个变量（`DESKTOP_ENVIRONMENT` / `DESKTOP_ENVIRONMENT_CONFIG_NAME` /
+  `DESKTOP_APPGROUPS_SELECTED`）必须都显式设置，否则 `build.sh` 会停在 whiptail 菜单等待输入。
 
 ## 目录约定
 
